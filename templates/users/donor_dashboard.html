@@ -1,0 +1,381 @@
+﻿{% extends 'users/base.html' %}
+
+{% block title %}Donor Dashboard - ReliefHub {% endblock %}
+
+{% block content %}
+<style>
+    .donor-dashboard {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 24px 22px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #1f2940;
+    }
+
+    .donor-hero {
+        background: linear-gradient(135deg, #065f46 0%, #10b981 100%);
+        color: #ffffff;
+        padding: 34px 30px;
+        border-radius: 22px;
+        box-shadow: 0 18px 40px rgba(6, 95, 70, 0.2);
+        margin-bottom: 28px;
+    }
+
+    .donor-hero h1 {
+        margin: 0 0 12px;
+        font-size: 2.6rem;
+        letter-spacing: -0.04em;
+        line-height: 1.05;
+    }
+
+    .donor-hero p {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.8;
+        color: rgba(255,255,255,0.9);
+        max-width: 760px;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(220px, 1fr));
+        gap: 18px;
+        margin: 24px 0 35px;
+    }
+
+    .summary-card {
+        background: #ecfdf5;
+        border-radius: 20px;
+        padding: 22px 24px;
+        border: 1px solid #d1fae5;
+        box-shadow: 0 12px 24px rgba(16, 185, 129, 0.08);
+    }
+
+    .summary-card h3 {
+        margin: 0 0 12px;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .summary-card p {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 800;
+        color: #111827;
+    }
+
+    .filter-bar {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 18px;
+        align-items: end;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .filter-group label {
+        font-size: 0.92rem;
+        color: #334155;
+        font-weight: 700;
+    }
+
+    .filter-input,
+    .filter-select {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid #d1d5db;
+        background: #fff;
+        color: #0f172a;
+        font-size: 0.95rem;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .filter-input:focus,
+    .filter-select:focus {
+        outline: none;
+        border-color: #10b981;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+    }
+
+    .filter-button {
+        display: inline-flex;
+        width: 100%;
+        justify-content: center;
+        align-items: center;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: none;
+        background: #10b981;
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .filter-button:hover {
+        background: #059669;
+        transform: translateY(-1px);
+    }
+
+    .filter-meta {
+        color: #475569;
+        font-size: 0.95rem;
+        margin-bottom: 18px;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .section-header h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        color: #111827;
+    }
+
+    .request-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 12px 28px rgba(15, 30, 60, 0.08);
+        margin-bottom: 34px;
+    }
+
+    .request-table thead {
+        background: #d1fae5;
+    }
+
+    .request-table th,
+    .request-table td {
+        padding: 16px 18px;
+        text-align: left;
+        font-size: 0.95rem;
+        color: #344054;
+        border-bottom: 1px solid #eff2f7;
+        vertical-align: middle;
+    }
+
+    .request-table th {
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        color: #475569;
+    }
+
+    .request-table tbody tr:hover {
+        background: #f1f5fb;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .button-primary,
+    .button-secondary {
+        border: none;
+        border-radius: 999px;
+        padding: 10px 16px;
+        font-weight: 700;
+        font-size: 0.92rem;
+        cursor: pointer;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        background: #10b981;
+        color: #ffffff;
+        box-shadow: 0 12px 22px rgba(16, 185, 129, 0.18);
+    }
+
+    .button-primary:hover,
+    .button-secondary:hover {
+        transform: translateY(-1px);
+        background: #059669;
+    }
+
+    .empty-state {
+        background: #ecfdf5;
+        border: 1px dashed #a7f3d0;
+        color: #065f46;
+        border-radius: 18px;
+        padding: 24px;
+        text-align: center;
+        font-size: 1rem;
+        margin-bottom: 32px;
+    }
+
+    .footer-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #10b981;
+        text-decoration: none;
+        font-weight: 700;
+        margin-top: 16px;
+    }
+
+    .footer-link:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="donor-dashboard">
+    <section class="donor-hero">
+        <h1>Donor Dashboard</h1>
+        <p>Browse current food requests from middlemen and accept the ones you can support. Every accepted request brings fast relief to affected communities.</p>
+    </section>
+
+    <div class="summary-grid">
+        <div class="summary-card">
+            <h3>Processing requests</h3>
+            <p>{{ total_pending }}</p>
+        </div>
+        <div class="summary-card">
+            <h3>Accepted by you</h3>
+            <p>{{ total_accepted }}</p>
+        </div>
+        <div class="summary-card">
+            <h3>Active opportunities</h3>
+            <p>{{ pending_requests|length }}</p>
+        </div>
+    </div>
+
+    <section>
+        <div class="section-header">
+            <h2>Available Food Requests</h2>
+        </div>
+
+        {% if pending_requests %}
+            <table class="request-table">
+                <thead>
+                    <tr>
+                        <th>Request</th>
+                        <th>Disaster</th>
+                        <th>Details</th>
+                        <th>Phone</th>
+                        <th>Needs</th>
+                        <th>Middleman</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for request in pending_requests %}
+                        <tr>
+                            <td>{{ request.title }}</td>
+                            <td>{{ request.get_type_of_disaster_display }}</td>
+                            <td>{{ request.description|truncatewords:12 }}</td>
+                            <td>{{ request.phone_number }}</td>
+                            <td>{{ request.formatted_need_type }}</td>
+                            <td>{{ request.middleman.username }}</td>
+                            <td>{{ request.created_at|date:"M d, Y" }}</td>
+                            <td>
+                                <div class="button-group">
+                                    <form method="POST" action="{% url 'accept_food_request' request.id %}" style="margin:0;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="button-primary" onclick="return confirm('Accept this request and notify the middleman?')">Accept</button>
+                                    </form>
+                                    <form method="POST" action="{% url 'cancel_food_request' request.id %}" style="margin:0;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="button-secondary" onclick="return confirm('Mark this request as cancelled?')">Cancel</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state">No processing requests are available right now. Please check again shortly for new opportunities.</div>
+        {% endif %}
+    </section>
+
+    {% if accepted_requests %}
+        <section>
+            <div class="section-header">
+                <h2>Your Accepted Requests</h2>
+            </div>
+
+            <form method="get" class="filter-bar">
+                <div class="filter-group">
+                    <label for="accepted_search">Search accepted</label>
+                    <input id="accepted_search" name="accepted_search" type="text" class="filter-input" placeholder="Title, description, phone" value="{{ accepted_search_query }}" />
+                </div>
+                <div class="filter-group">
+                    <label for="accepted_status">Status</label>
+                    <select id="accepted_status" name="accepted_status" class="filter-select">
+                        <option value="">All statuses</option>
+                        {% for value,label in status_choices %}
+                            <option value="{{ value }}" {% if accepted_status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="accepted_disaster">Disaster</label>
+                    <select id="accepted_disaster" name="accepted_disaster" class="filter-select">
+                        <option value="">All types</option>
+                        {% for value,label in disaster_choices %}
+                            <option value="{{ value }}" {% if accepted_disaster == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>&nbsp;</label>
+                    <button type="submit" class="filter-button">Filter</button>
+                </div>
+            </form>
+
+            <div class="filter-meta">Showing {{ accepted_filtered_count }} of {{ accepted_total_count }} accepted requests</div>
+
+            <table class="request-table">
+                <thead>
+                    <tr>
+                        <th>Request</th>
+                        <th>Disaster</th>
+                        <th>Details</th>
+                        <th>Phone</th>
+                        <th>Needs</th>
+                        <th>Middleman</th>
+                        <th>Status</th>
+                        <th>Accepted</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for request in accepted_requests %}
+                        <tr>
+                            <td>{{ request.title }}</td>
+                            <td>{{ request.get_type_of_disaster_display }}</td>
+                            <td>{{ request.description|truncatewords:12 }}</td>
+                            <td>{{ request.phone_number }}</td>
+                            <td>{{ request.formatted_need_type }}</td>
+                            <td>{{ request.middleman.username }}</td>
+                            <td>{{ request.get_status_display }}</td>
+                            <td>{{ request.updated_at|date:"M d, Y" }}</td>
+                            <td>
+                                <form method="POST" action="{% url 'cancel_food_request' request.id %}" style="margin:0;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="button-secondary" onclick="return confirm('Mark this request as cancelled?')">Cancel</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

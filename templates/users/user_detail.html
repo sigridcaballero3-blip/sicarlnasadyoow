@@ -1,0 +1,42 @@
+{% extends 'users/base.html' %}
+
+{% block title %}{{ displayed_user.username }} - ReliefHub {% endblock %}
+
+{% block content %}
+    <h2>
+        {% if displayed_user.first_name %}
+            {{ displayed_user.first_name }} {{ displayed_user.last_name }}
+        {% else %}
+            {{ displayed_user.username }}
+        {% endif %}
+    </h2>
+    
+    <div>
+        <label>Username</label>
+        <p>{{ displayed_user.username }}</p>
+    </div>
+
+    <div>
+        <label>Email</label>
+        <p>{{ displayed_user.email|default:"Not provided" }}</p>
+    </div>
+
+    <div>
+        <label>Member Since</label>
+        <p>{{ displayed_user.date_joined|date:'F d, Y' }}</p>
+    </div>
+
+    <div>
+        <label>Last Active</label>
+        <p>{{ displayed_user.last_login|default:"Never" }}</p>
+    </div>
+
+    <div>
+        {% if is_own_profile %}
+            <a href="{% url 'profile' %}">Edit Profile</a>
+        {% else %}
+            <p>This is a public profile</p>
+        {% endif %}
+        <a href="{% url 'home' %}">Back to Home</a>
+    </div>
+{% endblock %}

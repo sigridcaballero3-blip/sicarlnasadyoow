@@ -1,0 +1,304 @@
+{% extends 'users/base.html' %}
+
+{% block title %}Edit Food Request - ReliefHub {% endblock %}
+
+{% block content %}
+    <style>
+        .edit-form-container {
+            max-width: 740px;
+            margin: 20px auto;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            background: #fff;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #c8c8c8;
+            border-radius: 7px;
+            font-family: inherit;
+        }
+
+        .need-item {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+
+        .need-item-label {
+            flex: 1;
+            font-weight: 500;
+            min-width: 120px;
+        }
+
+        .need-item-qty {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .need-item-qty input {
+            width: 60px;
+            padding: 6px;
+            border: 1px solid #c8c8c8;
+            border-radius: 5px;
+        }
+
+        .need-item-remove {
+            background: #eb5757;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            padding: 6px 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .need-item-remove:hover {
+            background: #d43636;
+        }
+
+        .btn-add-need {
+            background: #2f80ed;
+            color: #fff;
+            border: 0;
+            border-radius: 7px;
+            padding: 10px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-add-need:hover {
+            background: #1c64d6;
+        }
+
+        .btn-submit {
+            background: #2f80ed;
+            color: #fff;
+            border: 0;
+            border-radius: 7px;
+            padding: 10px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background: #1c64d6;
+        }
+    </style>
+
+    <div class="edit-form-container">
+        <h2>Edit Food Request</h2>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">Requester Name</label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <ul style="color: red;">
+                        {% for error in form.title.errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.type_of_disaster.id_for_label }}">Type of Disaster</label>
+                {{ form.type_of_disaster }}
+                {% if form.type_of_disaster.errors %}
+                    <ul style="color: red;">
+                        {% for error in form.type_of_disaster.errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">Address</label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <ul style="color: red;">
+                        {% for error in form.description.errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.phone_number.id_for_label }}">Phone Number</label>
+                {{ form.phone_number }}
+                {% if form.phone_number.errors %}
+                    <ul style="color: red;">
+                        {% for error in form.phone_number.errors %}<li>{{ error }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label>Survival Needs (with Quantity)</label>
+                <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+                    <select id="need-selector" class="form-control">
+                        <option value="">-- Select an item --</option>
+                        <option value="water">Water</option>
+                        <option value="food">Food</option>
+                        <option value="shelter">Shelter</option>
+                        <option value="medical">Medical Supplies</option>
+                        <option value="clothing">Clothing</option>
+                        <option value="hygiene">Hygiene Kits</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <button type="button" class="btn-add-need" onclick="addNeed()">Add Item</button>
+                </div>
+                
+                <div id="needs-list" style="margin-top: 12px; padding: 12px; border: 1px solid #ddd; border-radius: 7px; min-height: 50px; background: #fafafa;">
+                    <div id="empty-needs-msg" style="color: #999; font-style: italic;">No items added yet</div>
+                </div>
+                
+                <input type="hidden" id="need_type_data" name="need_type_data" value="">
+                {{ form.need_quantity }}
+                
+                {% if form.errors %}
+                    <ul style="color: red; margin-top: 8px;">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn-submit">Update Request</button>
+        </form>
+
+        <script>
+            let needsData = {};
+            const needChoices = {
+                'water': 'Water',
+                'food': 'Food',
+                'shelter': 'Shelter',
+                'medical': 'Medical Supplies',
+                'clothing': 'Clothing',
+                'hygiene': 'Hygiene Kits',
+                'other': 'Other'
+            };
+
+            function addNeed() {
+                const selector = document.getElementById('need-selector');
+                const selectedValue = selector.value.trim();
+                
+                console.log('Selected value:', selectedValue);
+                console.log('Current needs:', needsData);
+                
+                if (!selectedValue) {
+                    alert('Please select an item');
+                    return;
+                }
+                
+                if (needsData.hasOwnProperty(selectedValue)) {
+                    alert('This item is already added. Adjust quantity instead.');
+                    return;
+                }
+                
+                needsData[selectedValue] = 1;
+                renderNeeds();
+                selector.value = '';
+            }
+
+            function removeNeed(key) {
+                delete needsData[key];
+                renderNeeds();
+            }
+
+            function updateQuantity(key, newQty) {
+                const qty = parseInt(newQty) || 1;
+                if (qty < 1) {
+                    removeNeed(key);
+                } else {
+                    needsData[key] = qty;
+                    renderNeeds();
+                }
+            }
+
+            function renderNeeds() {
+                const list = document.getElementById('needs-list');
+                const hiddenField = document.getElementById('need_type_data');
+                
+                if (Object.keys(needsData).length === 0) {
+                    list.innerHTML = '<div style="color: #999; font-style: italic;">No items added yet</div>';
+                    hiddenField.value = '';
+                    return;
+                }
+                
+                let html = '';
+                for (const [key, qty] of Object.entries(needsData)) {
+                    html += `
+                        <div class="need-item">
+                            <div class="need-item-label">${needChoices[key] || key}</div>
+                            <div class="need-item-qty">
+                                <label style="font-size: 0.9rem;">Qty:</label>
+                                <input type="number" min="1" value="${qty}" onchange="updateQuantity('${key}', this.value)" />
+                            </div>
+                            <button type="button" class="need-item-remove" onclick="removeNeed('${key}')">Remove</button>
+                        </div>
+                    `;
+                }
+                list.innerHTML = html;
+                
+                let serialized = [];
+                for (const [key, qty] of Object.entries(needsData)) {
+                    serialized.push(`${key}:${qty}`);
+                }
+                hiddenField.value = serialized.join('|');
+                console.log('Serialized needs:', hiddenField.value);
+            }
+
+            // Initialize from existing data
+            document.addEventListener('DOMContentLoaded', function() {
+                const existingData = '{{ request.need_type }}';
+                if (existingData && existingData.includes(':')) {
+                    const items = existingData.split('|');
+                    items.forEach(item => {
+                        const [key, qty] = item.split(':');
+                        if (key) {
+                            needsData[key] = parseInt(qty) || 1;
+                        }
+                    });
+                    renderNeeds();
+                }
+                
+                const selector = document.getElementById('need-selector');
+                if (selector) {
+                    selector.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            addNeed();
+                        }
+                    });
+                }
+            });
+        </script>
+
+        <p><a href="{% url 'middleman_dashboard' %}">Back to dashboard</a></p>
+    </div>
+{% endblock %}

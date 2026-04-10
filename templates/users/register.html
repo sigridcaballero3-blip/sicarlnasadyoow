@@ -1,0 +1,392 @@
+{% extends 'users/base.html' %}
+
+{% block title %}Register - ReliefHub {% endblock %}
+
+{% block content %}
+    <style>
+        body {
+            background: radial-gradient(circle at top left, rgba(22, 163, 74, 0.24), transparent 32%),
+                        linear-gradient(135deg, #0f766e 0%, #22c55e 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            padding-bottom: 60px;
+            color: #0f172a;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 520px;
+            background: rgba(255, 255, 255, 0.96);
+            padding: 50px 44px;
+            border-radius: 24px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+            border: 1px solid rgba(16, 185, 129, 0.16);
+            backdrop-filter: blur(12px);
+        }
+
+        .register-container h2 {
+            font-size: 2.2rem;
+            color: #064e3b;
+            margin-top: 0;
+            margin-bottom: 8px;
+            text-align: center;
+            font-weight: 800;
+        }
+
+        .register-header-subtitle {
+            text-align: center;
+            color: #14532d;
+            margin-bottom: 30px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 700;
+            color: #065f46;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid rgba(15, 23, 42, 0.15);
+            border-radius: 14px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+            box-sizing: border-box;
+            background: #f8fafc;
+        }
+
+        .form-group input:hover,
+        .form-group select:hover {
+            transform: translateY(-1px);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.14);
+            background: #ffffff;
+        }
+
+        .error-messages {
+            background-color: #fef3c7;
+            color: #7c2d12;
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-top: 10px;
+            border-left: 4px solid #ca8a04;
+            font-size: 0.95rem;
+        }
+
+        .error-messages ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .error-messages li {
+            margin-bottom: 5px;
+        }
+
+        .error-messages li:last-child {
+            margin-bottom: 0;
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 14px 22px;
+            background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+            margin-top: 12px;
+            box-shadow: 0 16px 30px rgba(16, 185, 129, 0.22);
+        }
+
+        .btn-register:hover {
+            transform: translateY(-2px) scale(1.01);
+            filter: brightness(1.05);
+            box-shadow: 0 18px 34px rgba(16, 185, 129, 0.28);
+        }
+
+        .btn-register:active {
+            transform: translateY(0);
+            box-shadow: 0 12px 20px rgba(16, 185, 129, 0.18);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 18px;
+            color: #0f5132;
+            font-weight: 700;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .back-link:hover {
+            color: #166534;
+            text-decoration: underline;
+        }
+
+        .register-footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #0f172a;
+            font-size: 0.95rem;
+        }
+
+        .register-footer a {
+            color: #166534;
+            text-decoration: none;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .register-footer a:hover {
+            color: #047857;
+            text-decoration: underline;
+        }
+
+        .password-info {
+            background: #ecfdf5;
+            padding: 14px 16px;
+            border-radius: 14px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #0f5132;
+            border-left: 4px solid #22c55e;
+        }
+
+        .role-selection {
+            background: #f0fdf4;
+            padding: 16px 18px;
+            border-radius: 14px;
+            margin-top: 15px;
+            border: 1px solid rgba(16, 185, 129, 0.18);
+        }
+
+        .role-selection label {
+            margin-bottom: 10px;
+        }
+
+        nav {
+            display: none;
+        }
+
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #f1f5f9;
+            padding: 12px 28px;
+            text-align: center;
+            color: #334155;
+            border-top: 1px solid #e2e8f0;
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .register-container {
+                padding: 30px 20px;
+                max-width: 100%;
+                border-radius: 16px;
+            }
+
+            .register-container h2 {
+                font-size: 1.8rem;
+            }
+
+            .register-header-subtitle {
+                font-size: 0.9rem;
+                margin-bottom: 20px;
+            }
+
+            .form-group {
+                margin-bottom: 14px;
+            }
+
+            .form-group label {
+                font-size: 0.9rem;
+                margin-bottom: 8px;
+            }
+
+            .form-group input,
+            .form-group select {
+                padding: 12px 14px;
+                font-size: 0.95rem;
+            }
+
+            .btn-register {
+                padding: 12px 18px;
+                font-size: 0.95rem;
+            }
+
+            .password-info {
+                padding: 12px 14px;
+                font-size: 0.85rem;
+            }
+
+            .role-selection {
+                padding: 14px 16px;
+                margin-top: 12px;
+            }
+
+            footer {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .register-container {
+                padding: 20px 15px;
+            }
+
+            .register-container h2 {
+                font-size: 1.6rem;
+            }
+
+            .register-header-subtitle {
+                font-size: 0.85rem;
+            }
+
+            .form-group input,
+            .form-group select {
+                padding: 10px 12px;
+                font-size: 0.9rem;
+            }
+
+            .btn-register {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+
+            .password-info,
+            .role-selection {
+                padding: 10px 12px;
+                font-size: 0.8rem;
+            }
+
+            footer {
+                padding: 8px 16px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+
+    <div class="main-content">
+    <div class="register-container">
+        <a href="{% url 'home' %}" class="back-link">← Go Back</a>
+        <h2>Create Account</h2>
+        <p class="register-header-subtitle">Join and start making a difference</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">Email Address</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <div class="error-messages">
+                        <ul>
+                            {% for error in form.email.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <div class="error-messages">
+                        <ul>
+                            {% for error in form.username.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password1.id_for_label }}">Password</label>
+                {{ form.password1 }}
+                {% if form.password1.errors %}
+                    <div class="error-messages">
+                        <ul>
+                            {% for error in form.password1.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                <div class="password-info">
+                    💡 Use at least 8 characters, mix of letters, numbers, and symbols
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.role.id_for_label }}">Select Your Role</label>
+                <div class="role-selection">
+                    {{ form.role }}
+                </div>
+                {% if form.role.errors %}
+                    <div class="error-messages">
+                        <ul>
+                            {% for error in form.role.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+
+            <input type="hidden" id="id_password2" name="password2">
+            <button type="submit" class="btn-register">Create My Account</button>
+        </form>
+
+        <p class="register-footer">Already have an account? <a href="{% url 'login' %}">Sign in here</a></p>
+    </div>
+    </div>
+
+    <script>
+        document.getElementById('id_password1').addEventListener('input', function() {
+            document.getElementById('id_password2').value = this.value;
+        });
+    </script>
+{% endblock %}

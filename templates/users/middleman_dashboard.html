@@ -1,0 +1,382 @@
+{% extends 'users/base.html' %}
+
+{% block title %}Middleman Dashboard - ReliefHub {% endblock %}
+
+{% block content %}
+<style>
+    .dashboard-container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 24px 22px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #1f2940;
+    }
+
+    .dashboard-hero {
+        background: linear-gradient(135deg, #065f46 0%, #10b981 100%);
+        color: #ffffff;
+        padding: 34px 30px;
+        border-radius: 22px;
+        box-shadow: 0 18px 40px rgba(6, 95, 70, 0.2);
+        margin-bottom: 28px;
+    }
+
+    .dashboard-hero h1 {
+        margin: 0 0 12px;
+        font-size: 2.6rem;
+        letter-spacing: -0.04em;
+        line-height: 1.05;
+    }
+
+    .dashboard-hero p {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.8;
+        color: rgba(255,255,255,0.9);
+        max-width: 760px;
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .dashboard-overview {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(220px, 1fr));
+        gap: 18px;
+        margin: 24px 0 35px;
+    }
+
+    .overview-card {
+        background: #ecfdf5;
+        border-radius: 20px;
+        padding: 22px 24px;
+        border: 1px solid #d1fae5;
+        box-shadow: 0 12px 24px rgba(16, 185, 129, 0.08);
+        transition: transform 0.2s ease;
+    }
+
+    .overview-card:hover {
+        transform: translateY(-2px);
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .section-header h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        color: #111827;
+    }
+
+    .overview-card h3 {
+        margin: 0 0 12px;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #065f46;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .overview-card p {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 800;
+        color: #065f46;
+    }
+
+    .btn-primary {
+        border: 0;
+        background: linear-gradient(135deg, #0f766e 0%, #10b981 100%);
+        color: #fff;
+        padding: 14px 28px;
+        border-radius: 10px;
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 1.05rem;
+        letter-spacing: 0.02em;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary::after {
+        content: '→';
+        transition: transform 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        background: linear-gradient(135deg, #0d5a50 0%, #0d9488 100%);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-primary:hover::after {
+        transform: translateX(4px);
+    }
+
+    .btn-primary:active {
+        transform: translateY(-1px) scale(0.98);
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+    }
+
+    .request-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 12px 28px rgba(15, 30, 60, 0.08);
+        margin-bottom: 34px;
+    }
+
+    .request-table thead {
+        background: #d1fae5;
+    }
+
+    .request-table th,
+    .request-table td {
+        padding: 16px 18px;
+        text-align: left;
+        font-size: 0.95rem;
+        color: #344054;
+        border-bottom: 1px solid #eff2f7;
+        vertical-align: middle;
+    }
+
+    .request-table th {
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        color: #065f46;
+    }
+
+    .request-table tbody tr:hover {
+        background: #f1f5fb;
+    }
+
+    .filter-bar {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 22px;
+        align-items: end;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .filter-group label {
+        font-size: 0.92rem;
+        color: #344054;
+        font-weight: 600;
+    }
+
+    .filter-input,
+    .filter-select {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid #d1d5db;
+        background: #fff;
+        color: #0f172a;
+        font-size: 0.95rem;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .filter-input:focus,
+    .filter-select:focus {
+        outline: none;
+        border-color: #10b981;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+    }
+
+    .filter-button {
+        display: inline-flex;
+        width: 100%;
+        justify-content: center;
+        align-items: center;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: none;
+        background: #10b981;
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .filter-button:hover {
+        background: #059669;
+        transform: translateY(-1px);
+    }
+
+    .filter-meta {
+        color: #475569;
+        font-size: 0.92rem;
+        margin-top: 4px;
+    }
+
+    .action-buttons button,
+    .action-buttons form {
+        margin-right: 4px;
+    }
+
+    .small-button {
+        background: #10b981;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        padding: 6px 10px;
+        font-size: .9rem;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+
+    .small-button:hover {
+        transform: translateY(-1px);
+        background: #059669;
+    }
+
+    .small-button.delete {
+        background: #eb5757;
+    }
+
+    .bottom-link {
+        margin-top: 22px;
+        color: #10b981;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .bottom-link:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="dashboard-container">
+    <section class="dashboard-hero">
+        <h1>Middleman Dashboard</h1>
+        <p>Create and manage food requests for disaster relief. Track donations and connect with donors to support affected communities.</p>
+    </section>
+
+    <div class="dashboard-header">
+        <div></div>
+        <a class="btn-primary" href="{% url 'create_food_request' %}">Create New Food Request</a>
+    </div>
+
+    <div class="dashboard-overview">
+        <div class="overview-card">
+            <h3>Total Requests</h3>
+            <p>{{ total_requests }}</p>
+        </div>
+        <div class="overview-card">
+            <h3>Processing</h3>
+            <p>{{ processing_requests }}</p>
+        </div>
+        <div class="overview-card">
+            <h3>Pending</h3>
+            <p>{{ pending_requests }}</p>
+        </div>
+        <div class="overview-card">
+            <h3>Fulfilled</h3>
+            <p>{{ fulfilled_requests }}</p>
+        </div>
+    </div>
+
+    <section>
+        <div class="section-header">
+            <h2>Your Food Requests</h2>
+        </div>
+
+        <form method="get" class="filter-bar">
+            <div class="filter-group">
+                <label for="search">Search</label>
+                <input id="search" name="search" type="text" class="filter-input" value="{{ search_query }}" placeholder="Search title, description, phone" />
+            </div>
+            <div class="filter-group">
+                <label for="status">Status</label>
+                <select id="status" name="status" class="filter-select">
+                    <option value="">All statuses</option>
+                    {% for value,label in status_choices %}
+                        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="type_of_disaster">Disaster</label>
+                <select id="type_of_disaster" name="type_of_disaster" class="filter-select">
+                    <option value="">All types</option>
+                    {% for value,label in disaster_choices %}
+                        <option value="{{ value }}" {% if selected_disaster == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>&nbsp;</label>
+                <button type="submit" class="filter-button">Apply</button>
+            </div>
+        </form>
+
+        <div class="filter-meta">Showing {{ filtered_count }} of {{ total_requests }} requests</div>
+
+        {% if requests %}
+            <table class="request-table">
+                <thead>
+                <tr>
+                    <th>Requester Name</th>
+                    <th>Type of Disaster</th>
+                    <th>Address</th>
+                    <th>Phone Number</th>
+                    <th>Survival Needs (with Quantities)</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for request in requests %}
+                    <tr>
+                        <td>{{ request.title }}</td>
+                        <td>{{ request.get_type_of_disaster_display }}</td>
+                        <td>{{ request.description|truncatewords:10 }}</td>
+                        <td>{{ request.phone_number }}</td>
+                        <td>{{ request.formatted_need_type }}</td>
+                        <td>{{ request.get_status_display }}</td>
+                        <td>{{ request.created_at|date:"M d, Y" }}</td>
+                        <td class="action-buttons">
+                            <a href="{% url 'edit_food_request' request.id %}"><button class="small-button">Edit</button></a>
+                            {% if request.status == 'pending' and request.donor %}
+                                <form method="POST" action="{% url 'mark_request_fulfilled' request.id %}" style="display: inline; margin: 0;">
+                                    {% csrf_token %}
+                                    <button class="small-button" type="submit" onclick="return confirm('Mark this accepted request as fulfilled?')">Mark Fulfilled</button>
+                                </form>
+                            {% endif %}
+                            <form method="POST" action="{% url 'delete_food_request' request.id %}" style="display: inline; margin: 0;">
+                                {% csrf_token %}
+                                <button class="small-button delete" type="submit" onclick="return confirm('Are you sure?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="no-notifications">No food requests found. Create your first request to get started.</div>
+    {% endif %}
+    </section>
+</div>
+{% endblock %}

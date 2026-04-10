@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ReliefHub - User Management{% endblock %}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        nav {
+            background: #ffffff;
+            padding: 16px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            background: #ffffff;
+            padding: 16px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav .nav-left {
+            display: flex;
+            align-items: center;
+        }
+
+        nav .nav-center {
+            display: flex;
+            flex: 1;
+            justify-content: center;
+            gap: 20px;
+            align-items: center;
+        }
+
+        nav .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        nav a {
+            color: #111827;
+            text-decoration: none;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            padding: 10px 16px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        nav .nav-link {
+            color: #1f2937;
+            background: transparent;
+            padding: 10px 14px;
+        }
+
+        nav .nav-link:hover {
+            background: rgba(31, 41, 55, 0.08);
+            color: #111827;
+        }
+
+        nav .nav-button {
+            padding: 10px 18px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+        }
+
+        nav .nav-login,
+        nav .nav-register {
+            background: #f97316;
+            color: #ffffff;
+            border-color: transparent;
+        }
+
+        nav .nav-register {
+            background: #ea580c;
+        }
+
+        nav a:hover {
+            transform: translateY(-1px);
+        }
+
+        nav .nav-button:hover {
+            background: #f97316;
+            color: #ffffff;
+            border-color: transparent;
+        }
+
+        nav .nav-register:hover {
+            background: #ea580c;
+            color: #ffffff;
+        }
+
+        nav a:active {
+            transform: translateY(0);
+        }
+
+        nav .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #111827;
+            padding: 8px 0;
+        }
+
+        nav .logo img {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+        }
+
+        nav .logo:hover {
+            background: none;
+            color: #1f2937;
+        }
+
+        nav .logout-btn {
+            background: rgba(239, 68, 68, 0.18);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        nav .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.28);
+            color: #b91c1c;
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+
+
+        .messages {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 400px;
+        }
+
+        .message-item {
+            background: #ecfdf5;
+            color: #065f46;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border-left: 4px solid #22c55e;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.15);
+            animation: slideIn 0.3s ease-out;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .message-item.hide {
+            opacity: 0;
+            transform: translateX(24px);
+        }
+
+        .message-close {
+            background: none;
+            border: none;
+            color: #065f46;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            margin-left: 10px;
+            transition: color 0.2s ease;
+        }
+
+        .message-close:hover {
+            color: #047857;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(420px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        footer {
+            background: #f1f5f9;
+            padding: 24px 28px;
+            text-align: center;
+            color: #334155;
+            margin-top: 40px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 0.95rem;
+        }
+
+        footer p {
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-left">
+            {% if user.is_authenticated %}
+                {% if user.userprofile.role == 'middleman' %}
+                    <a href="{% url 'middleman_dashboard' %}" class="logo">
+                        <img src="{% static 'images/logo.jpg' %}" alt="ReliefHub logo">
+                        ReliefHub
+                    </a>
+                {% elif user.userprofile.role == 'donor' %}
+                    <a href="{% url 'donor_dashboard' %}" class="logo">
+                        <img src="{% static 'images/logo.jpg' %}" alt="ReliefHub logo">
+                        ReliefHub
+                    </a>
+                {% else %}
+                    <a href="{% url 'home' %}" class="logo">
+                        <img src="{% static 'images/logo.jpg' %}" alt="ReliefHub logo">
+                        ReliefHub
+                    </a>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'home' %}" class="logo">
+                    <img src="{% static 'images/logo.jpg' %}" alt="ReliefHub logo">
+                    ReliefHub
+                </a>
+            {% endif %}
+        </div>
+        {% if not user.is_authenticated %}
+            <div class="nav-center">
+                <a href="#who-we-are" class="nav-link">Who we are?</a>
+                <a href="#what-we-do" class="nav-link">What we do?</a>
+                <a href="#why-donate" class="nav-link">Why Donate</a>
+            </div>
+        {% endif %}
+        <div class="nav-right">
+            {% if user.is_authenticated %}
+                <a href="{% url 'logout' %}" class="logout-btn" title="Sign out of your account">Logout →</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="nav-button nav-login">Login</a>
+                <a href="{% url 'register' %}" class="nav-button nav-register">Sign Up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message-item">
+                    <span>{{ message }}</span>
+                    <button class="message-close" onclick="this.parentElement.style.display='none'">&times;</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const messages = document.querySelectorAll('.message-item');
+            if (messages.length > 0) {
+                setTimeout(() => {
+                    messages.forEach((message) => {
+                        message.classList.add('hide');
+                        setTimeout(() => {
+                            message.remove();
+                        }, 300);
+                    });
+                }, 2000);
+            }
+        });
+    </script>
+
+    <footer>
+        <p>&copy; 2026 ReliefHub. All rights reserved.</p>
+    </footer>
+</body>
+</html>
